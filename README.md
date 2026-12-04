@@ -27,6 +27,7 @@ out(add(x, y))      // prints 8
 - Loops with when (x > 0) repeat { } or repeat 5 { }
 - Pattern matching with match (x) { 1 -> { } _ -> { } }
 - Functions with add(a: int): int { stop a }
+- Logical operators and / or / not
 
 Two ideas make Dirt its own thing. First, when, repeat, and match are building blocks you combine, instead of fixed constructs like if, while, and for. For example, when (...) repeat is a conditional loop without a separate while keyword. Second, stop does two jobs: it breaks out of a loop and it exits a function with a return value, one word instead of break and return. There are no semicolons, since a line ending ends a statement.
 
@@ -74,7 +75,6 @@ Requires the .NET SDK (8.0 or newer).
 
 ## Planned extensions
 
-- and / or / not as logical operators
 - calculating with decimals in the interpreter
 - implicit return, using the last line of a block instead of stop
 - when / match / repeat as expressions that return a value

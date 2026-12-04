@@ -110,9 +110,31 @@ namespace Dirt.TypeChecker
         {
             switch (node)
             {
+
+                case UnaryExpression u:
+                    DirtType operandType = InferType(u.Operand);
+                    if(u.Op == TokenType.Not)
+                    {
+                        if (operandType != DirtType.Bool)
+                        {
+                            throw new Exception($"Unexpected Type {operandType}");
+                        }
+                        return DirtType.Bool;
+                    }
+                    throw new Exception($"Unknown unary operator {u.Op}");
                 case BinaryExpression b:
+
                     DirtType left = InferType(b.Left);
                     DirtType right = InferType(b.Right);
+
+                    if(b.Op == TokenType.And || b.Op == TokenType.Or)
+                    {
+                        if (left == DirtType.Bool && right == DirtType.Bool)
+                        {
+                            return DirtType.Bool;
+                        }
+                        throw new Exception($"Unexpected Operator {b.Op}");
+                    }
                     if (left == DirtType.String && right == DirtType.String)
                     {
                         if (b.Op == TokenType.Plus)

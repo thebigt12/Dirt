@@ -24,7 +24,33 @@ namespace Dirt.Interpreter
         {
             switch (node)
             {
+                case UnaryExpression u:
+                    bool operand = (bool)Evaluate(u.Operand);
+                    switch (u.Op)
+                    {
+                        case TokenType.Not:
+                            return !operand;
+                        default:
+                            throw new Exception($"Unknown Unary Operator {u.Op}");
+                    }
                 case BinaryExpression b:
+                    if(b.Op == TokenType.And || b.Op == TokenType.Or)
+                    {
+                        bool left_b = (bool)Evaluate(b.Left);
+                        if(b.Op == TokenType.And)
+                        {
+                            if (!left_b) return false;
+                            if((bool)Evaluate(b.Right)) return true;
+                            return false;
+
+                        }
+                        else
+                        {
+                            if (left_b) return true;
+                            if ((bool)Evaluate(b.Right)) return true;
+                            return false;
+                        }
+                    }
                     object leftv = Evaluate(b.Left);
                     object rightv = Evaluate(b.Right);
                     if (leftv is string ls && rightv is string rs)

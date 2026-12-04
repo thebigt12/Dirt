@@ -1,4 +1,5 @@
-﻿using Dirt.Lexer;
+﻿
+using Dirt.Lexer;
 using Dirt.Parser.Nodes;
 
 namespace Dirt.Parser
@@ -167,8 +168,21 @@ namespace Dirt.Parser
             }
             return left;
         }
-        
-        private AstNode ParseExpression()
+
+        private AstNode ParseNot()
+        {
+            
+            if(Peek().TokenType == TokenType.Not)
+            {
+                Token op = Consume();
+                AstNode right = ParseNot();
+                return new UnaryExpression(op.TokenType, right); 
+
+            }
+            return ParseComparison();
+        }
+
+        private AstNode ParseComparison()
         {
             AstNode left = ParseAddition();
             while (Peek().TokenType == TokenType.EqualsEquals || Peek().TokenType == TokenType.NotEquals || Peek().TokenType == TokenType.Greater || Peek().TokenType == TokenType.Smaller || Peek().TokenType == TokenType.SmallerEquals || Peek().TokenType == TokenType.GreaterEquals)
@@ -178,6 +192,36 @@ namespace Dirt.Parser
                 left = new BinaryExpression(left, op.TokenType, right);
             }
             return left;
+        }
+
+        private AstNode ParseAnd()
+        {
+            AstNode left = ParseNot() ;
+            while (Peek().TokenType == TokenType.And)
+            {
+                Token op = Consume();
+                AstNode right = ParseNot();
+                left = new BinaryExpression(left, op.TokenType, right);
+            }
+            return left;
+        }
+
+        private AstNode ParseOr()
+        {
+            AstNode left = ParseAnd();
+            while (Peek().TokenType == TokenType.Or)
+            {
+                Token op = Consume();
+                AstNode right = ParseAnd();
+                left = new BinaryExpression(left, op.TokenType, right);
+            }
+            return left;
+
+        }
+
+        private AstNode ParseExpression()
+        {
+            return ParseOr();
         }
 
         //functionalities
